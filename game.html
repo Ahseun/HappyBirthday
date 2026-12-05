@@ -217,7 +217,7 @@
             color: #888;
             font-size: 14px;
         }
-        
+
         /* ===== DOKUNMATİK KONTROLLER (sadece telefon/tablet) ===== */
         #touchControls {
             display: none;
@@ -326,10 +326,35 @@
                 font-size: 18px;
             }
         }
+
+        /* Açılış efekti */
+        #intro {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 100;
+            pointer-events: none;
+            animation: introFade 1.4s ease forwards;
+        }
+
+        @keyframes introFade {
+            0% {
+                opacity: 1;
+                backdrop-filter: blur(12px);
+            }
+
+            100% {
+                opacity: 0;
+                backdrop-filter: blur(0px);
+            }
+        }
     </style>
 </head>
 
 <body>
+
+    <div id="intro"></div>
+
     <div id="game">
         <div id="world">
             <div id="limo" title="Mesaj bırak"></div>

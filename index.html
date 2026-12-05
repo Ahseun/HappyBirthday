@@ -10,7 +10,8 @@
             margin: 0;
             height: 100vh;
             overflow: hidden;
-            background: #7aa6a6;   /* gri-turkuaz arası. Değiştirmek için başka bir renk kodu yaz */
+            background: #76898C;
+            /* gri-turkuaz arası */
             display: flex;
             justify-content: center;
             align-items: center;
@@ -44,11 +45,46 @@
         /* Köşedeki karakter */
         #corner {
             position: fixed;
-            right: 20px;         /* sol köşe için: left: 20px; */
-            bottom: 0;           /* üst köşe için: top: 20px; */
-            height: 45vh;        /* büyüklük: artır ya da azalt */
+            right: -370px;
+            /* sol köşe için: left: 20px; */
+            bottom: -10px;
+            /* üst köşe için: top: 20px; */
+            height: 125vh;
             width: auto;
             pointer-events: none;
+            z-index: 60;
+        }
+
+        /* Geçiş efekti: bulanıklaşma + kararma */
+        #fade {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0);
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+            pointer-events: none;
+            z-index: 100;
+            transition: background 0.9s ease, backdrop-filter 0.9s ease, -webkit-backdrop-filter 0.9s ease;
+        }
+
+        body.leaving #fade {
+            background: rgba(0, 0, 0, 1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            pointer-events: all;
+        }
+
+        #border {
+            position: fixed;
+            left: 10px;
+            /* sağa taşımak için artır, sola taşımak için negatif yap */
+            top: 10px; /*olmuyorrrr !!!!!! */
+            inset: 0;
+            width: 100%;
+            height: 110%;
+            object-fit: fill;
+            pointer-events: none;
+            z-index: 50;
         }
     </style>
 </head>
@@ -56,6 +92,24 @@
 <body>
     <a id="startBtn" href="game.html">START</a>
     <img id="corner" src="smoking.png" alt="">
+    <img id="border" src="border.png" alt="">
+
+    <div id="fade"></div>
+
+    <script>
+        document.getElementById("startBtn").addEventListener("click", function (e) {
+            e.preventDefault();                       // Hemen geçmesin
+            document.body.classList.add("leaving");   // Efekti başlat
+            setTimeout(function () {
+                window.location.href = "game.html";   // 0.9 sn sonra oyuna geç
+            }, 900);
+        });
+
+        // Geri tuşuyla dönülürse ekran kararmış kalmasın
+        window.addEventListener("pageshow", function () {
+            document.body.classList.remove("leaving");
+        });
+    </script>
 </body>
 
 </html>
