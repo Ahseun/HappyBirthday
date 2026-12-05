@@ -4,407 +4,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yürüme Oyunu</title>
+    <title>Başla</title>
     <style>
         body {
             margin: 0;
-            background: #000;
             height: 100vh;
             overflow: hidden;
+            background: #7aa6a6;   /* gri-turkuaz arası. Değiştirmek için başka bir renk kodu yaz */
+            display: flex;
+            justify-content: center;
+            align-items: center;
             font-family: Arial, sans-serif;
         }
 
-        #game {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            width: 1920px;
-            height: 1080px;
-            overflow: hidden;
-            transform-origin: center center;
-        }
-
-        #world {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 2992px;
-            height: 1080px;
-            background: url("background.png") no-repeat;
-            background-size: 2992px 1080px;
-        }
-
-        /* ===== LİMUZİN (tıklanabilir alan) ===== */
-        #limo {
-            position: absolute;
-            left: 2600px;
-            /* sağa-sola ayarla */
-            top: 560px;
-            /* yukarı-aşağı ayarla */
-            width: 360px;
-            /* genişlik */
-            height: 180px;
-            /* yükseklik */
-            cursor: pointer;
-            outline: 3px dashed red;
-            /* Alanı yerleştirince bu satırı SİL */
-        }
-
-        #limo::after {
-            content: "💬";
-            position: absolute;
-            left: 50%;
-            top: -70px;
-            font-size: 56px;
-            transform: translateX(-50%);
-            animation: float 1.2s infinite ease-in-out;
-        }
-
-        @keyframes float {
-
-            0%,
-            100% {
-                top: -70px;
-            }
-
-            50% {
-                top: -85px;
-            }
-        }
-
-        /* ===== KARAKTER ===== */
-        #player {
-            position: absolute;
-            width: 130px;
-            bottom: 80px;
-            /* kendi ayarladığın değeri yaz */
-        }
-
-        #player img {
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            height: auto;
-        }
-
-        #standing {
-            width: 130px;
-        }
-
-        #walking {
-            width: 205px;
-            display: none;
-            transform-origin: bottom center;
-            animation: sway 0.5s infinite linear;
-        }
-
-        @keyframes sway {
-
-            0%,
-            100% {
-                transform: translateX(-50%) rotate(-1deg) translateY(0);
-            }
-
-            25% {
-                transform: translateX(-50%) rotate(0deg) translateY(-8px);
-            }
-
-            50% {
-                transform: translateX(-50%) rotate(1deg) translateY(0);
-            }
-
-            75% {
-                transform: translateX(-50%) rotate(0deg) translateY(-8px);
-            }
-        }
-
-        /* ===== MESAJ KUTUSU ===== */
-        #board {
-            display: none;
-            position: fixed;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            width: 380px;
-            max-width: 92vw;
-            max-height: 85vh;
-            background: #fffaf0;
-            border: 3px solid #3b2a1a;
-            border-radius: 12px;
-            padding: 16px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, .5);
-            flex-direction: column;
-            gap: 8px;
-            z-index: 10;
-        }
-
-        #board h2 {
-            margin: 0;
-            font-size: 20px;
-        }
-
-        #closeBtn {
-            position: absolute;
-            right: 10px;
-            top: 8px;
-            border: none;
-            background: none;
-            font-size: 22px;
-            cursor: pointer;
-        }
-
-        #board input,
-        #board textarea {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 8px;
-            font-size: 14px;
-            border: 1px solid #999;
-            border-radius: 6px;
-            font-family: inherit;
-        }
-
-        #board textarea {
-            resize: none;
-            height: 70px;
-        }
-
-        #sendBtn {
-            padding: 9px;
-            border: none;
-            border-radius: 6px;
-            background: #3b2a1a;
+        #startBtn {
+            padding: 22px 80px;
+            font-size: 36px;
+            font-weight: bold;
+            letter-spacing: 4px;
             color: #fff;
-            font-size: 15px;
-            cursor: pointer;
-        }
-
-        #list {
-            overflow-y: auto;
-            min-height: 60px;
-            border-top: 1px solid #ccc;
-            padding-top: 8px;
-        }
-
-        .msg {
-            background: #fff;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            padding: 7px 9px;
-            margin-bottom: 7px;
-            font-size: 14px;
-            word-wrap: break-word;
-        }
-
-        .msg b {
-            display: block;
-            margin-bottom: 2px;
-        }
-
-        .msg small {
-            color: #888;
-        }
-
-        .msg button {
+            background: #2f4f4f;
             border: none;
-            background: none;
+            border-radius: 14px;
             cursor: pointer;
-            font-size: 14px;
+            text-decoration: none;
+            box-shadow: 0 8px 0 #1c3333;
+            transition: transform .1s, box-shadow .1s, background .2s;
         }
 
-        #empty {
-            color: #888;
-            font-size: 14px;
+        #startBtn:hover {
+            background: #3d6666;
+        }
+
+        #startBtn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #1c3333;
+        }
+
+        /* Köşedeki karakter */
+        #corner {
+            position: fixed;
+            right: 20px;         /* sol köşe için: left: 20px; */
+            bottom: 0;           /* üst köşe için: top: 20px; */
+            height: 45vh;        /* büyüklük: artır ya da azalt */
+            width: auto;
+            pointer-events: none;
         }
     </style>
 </head>
 
 <body>
-    <div id="game">
-        <div id="world">
-            <div id="limo" title="Mesaj bırak"></div>
-
-            <div id="player">
-                <img id="standing" src="standing.png">
-                <img id="walking" src="walking.png">
-            </div>
-        </div>
-    </div>
-
-    <!-- Mesaj kutusu -->
-    <div id="board">
-        <button id="closeBtn">✕</button>
-        <h2>🚗 Mesaj Defteri</h2>
-        <input id="nameInput" maxlength="20" placeholder="Adın">
-        <textarea id="textInput" maxlength="200" placeholder="Mesajın..."></textarea>
-        <button id="sendBtn">Gönder</button>
-        <div id="list"></div>
-    </div>
-
-    <!-- OYUN -->
-    <script>
-        const game = document.getElementById("game");
-        const world = document.getElementById("world");
-        const playerEl = document.getElementById("player");
-        const standing = document.getElementById("standing");
-        const walking = document.getElementById("walking");
-
-        const VIEW_W = 1920;
-        const VIEW_H = 1080;
-        const WORLD_W = 2992;
-        const playerW = 130;
-
-        const player = { x: WORLD_W / 2 - playerW / 2, speed: 6, facingRight: true };
-
-        function fit() {
-            const s = Math.min(window.innerWidth / VIEW_W, window.innerHeight / VIEW_H);
-            game.style.transform = `translate(-50%, -50%) scale(${s})`;
-        }
-        window.addEventListener("resize", fit);
-        fit();
-
-        const keys = {};
-        window.addEventListener("keydown", e => {
-            // Mesaj yazarken karakter yürümesin
-            if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
-            keys[e.key] = true;
-        });
-        window.addEventListener("keyup", e => keys[e.key] = false);
-
-        function update() {
-            const left = keys["ArrowLeft"] || keys["a"];
-            const right = keys["ArrowRight"] || keys["d"];
-
-            if (left) { player.x -= player.speed; player.facingRight = false; }
-            if (right) { player.x += player.speed; player.facingRight = true; }
-
-            player.x = Math.max(0, Math.min(WORLD_W - playerW, player.x));
-
-            const moving = (left || right) && !(left && right);
-            walking.style.display = moving ? "block" : "none";
-            standing.style.display = moving ? "none" : "block";
-
-            playerEl.style.left = player.x + "px";
-            playerEl.style.transform = player.facingRight ? "scaleX(1)" : "scaleX(-1)";
-
-            let camX = player.x + playerW / 2 - VIEW_W / 2;
-            camX = Math.max(0, Math.min(WORLD_W - VIEW_W, camX));
-            world.style.transform = `translateX(${-camX}px)`;
-        }
-
-        function loop() {
-            update();
-            requestAnimationFrame(loop);
-        }
-        loop();
-    </script>
-
-    <!-- MESAJ DEFTERİ -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot }
-            from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-        // ====== FIREBASE AYARLARI ======
-        // Boş bırakırsan mesajlar sadece bu tarayıcıda saklanır.
-        // Herkesin görmesi için Firebase bilgilerini buraya yapıştır.
-        const firebaseConfig = {
-            apiKey: "AIzaSyAtGUq1gJM9OfoKQKkCocNc2hN9RMGkszI",
-            authDomain: "my-game-f6521.firebaseapp.com",
-            projectId: "my-game-f6521",
-            appId: "1:156717461129:web:43af2c31384b89fb1f2058"
-        };
-        // ================================
-
-        const useFirebase = !!firebaseConfig.apiKey;
-
-        const board = document.getElementById("board");
-        const listEl = document.getElementById("list");
-        const nameInput = document.getElementById("nameInput");
-        const textInput = document.getElementById("textInput");
-
-        function render(messages, editable) {
-            listEl.textContent = "";
-            if (messages.length === 0) {
-                const p = document.createElement("div");
-                p.id = "empty";
-                p.textContent = "Henüz mesaj yok. İlk mesajı sen bırak!";
-                listEl.appendChild(p);
-                return;
-            }
-            messages.forEach((m, i) => {
-                const box = document.createElement("div");
-                box.className = "msg";
-
-                const name = document.createElement("b");
-                name.textContent = m.name;
-                const text = document.createElement("div");
-                text.textContent = m.text;
-                const date = document.createElement("small");
-                date.textContent = new Date(m.time).toLocaleString("tr-TR");
-
-                box.append(name, text, date);
-
-                if (editable) {
-                    const edit = document.createElement("button");
-                    edit.textContent = "✎";
-                    edit.onclick = () => {
-                        const t = prompt("Mesajı düzenle:", m.text);
-                        if (t !== null && t.trim()) { local[i].text = t.trim(); saveLocal(); }
-                    };
-                    const del = document.createElement("button");
-                    del.textContent = "🗑";
-                    del.onclick = () => {
-                        if (confirm("Bu mesaj silinsin mi?")) { local.splice(i, 1); saveLocal(); }
-                    };
-                    box.append(" ", edit, del);
-                }
-                listEl.appendChild(box);
-            });
-        }
-
-        // ---- Yerel mod ----
-        let local = [];
-        function saveLocal() {
-            try { localStorage.setItem("guestbook", JSON.stringify(local)); } catch (e) { }
-            render(local, true);
-        }
-
-        // ---- Firebase modu ----
-        let db;
-        if (useFirebase) {
-            db = getFirestore(initializeApp(firebaseConfig));
-            const q = query(collection(db, "messages"), orderBy("time", "desc"), limit(50));
-            onSnapshot(q, snap => render(snap.docs.map(d => d.data()), false));
-        } else {
-            try { local = JSON.parse(localStorage.getItem("guestbook")) || []; } catch (e) { local = []; }
-            render(local, true);
-        }
-
-        // ---- Gönder ----
-        document.getElementById("sendBtn").onclick = async () => {
-            const name = nameInput.value.trim();
-            const text = textInput.value.trim();
-            if (!name || !text) { alert("İsim ve mesaj yazmalısın."); return; }
-
-            const msg = { name, text, time: Date.now() };
-            if (useFirebase) {
-                await addDoc(collection(db, "messages"), msg);
-            } else {
-                local.unshift(msg);
-                saveLocal();
-            }
-            textInput.value = "";
-        };
-
-        // ---- Aç / kapat ----
-        const open = () => { board.style.display = "flex"; };
-        const close = () => { board.style.display = "none"; };
-        document.getElementById("limo").onclick = open;
-        document.getElementById("closeBtn").onclick = close;
-        window.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
-    </script>
+    <a id="startBtn" href="game.html">START</a>
+    <img id="corner" src="smoking.png" alt="">
 </body>
 
 </html>
