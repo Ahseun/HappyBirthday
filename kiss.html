@@ -213,7 +213,7 @@
     <div id="hud">
         <div id="timer">90</div>
         <div id="barWrap"><div id="bar"></div></div>
-        <div id="score">0/15</div>
+        <div id="score">0/30</div>
     </div>
 
     <div id="wrap">
@@ -248,24 +248,26 @@
     <script>
         // ================= AYARLAR =================
         const GAME_TIME  = 90;           // toplam süre (sn)
-        const SCORE_GOAL = 15;           // kazanmak için gereken puan (her saniye +1)
+        const SCORE_GOAL = 30;           // kazanmak için gereken puan (her saniye +1)
 
-        // Şef ne kadar süre crew ile konuşuyor (güvenli)
-        const AWAY_SHORT = [3.0, 5.5];
-        const AWAY_LONG  = [7.0, 11.0];
-        const LONG_CHANCE = 0.25;        // uzun süre bakmama ihtimali
+        // ---- RASTGELE SÜRELER [min, max] ----
+        const AWAY_SHORT = [1.0, 3.0];   // şef crew ile konuşuyor (kısa)
+        const AWAY_LONG  = [4.0, 8.0];   // şef crew ile konuşuyor (uzun)
+        const LONG_CHANCE = 0.2;         // uzun süre bakmama ihtimali
+        const WARN_TIME  = [0.5, 1.2];   // uyarı (ünlem + titreme)
+        const BAIT_TIME  = [0.7, 2.0];   // bait (crew bakar, şef dönmez)
+        const LOOK_TIME  = [0.7, 2.8];   // şefin bakma süresi
 
-        // Bir sonraki olay (away bitince)
-        const BAIT_CHANCE   = 0.30;      // crew bakar ama şef hiç dönmez
-        const SUDDEN_CHANCE = 0.05;      // uyarısız ani dönüş (nadir)
+        // ---- SABİT SÜRELER (transition, rastgele DEĞİL) ----
+        const TURN_TIME   = 0.45;        // şef dönüyor
+        const SUDDEN_TURN = 0.35;        // ani dönüş
+        const BACK_TIME   = 0.35;        // şef geri dönüyor
+
+        // ---- OLAYLAR ----
+        const BAIT_CHANCE   = 0.40;      // bait ihtimali
+        const SUDDEN_CHANCE = 0.10;      // uyarısız ani dönüş ihtimali
+        const MAX_NO_BAIT   = 2;         // üst üste en fazla bu kadar baitsiz tur, sonra bait ZORUNLU
         // geri kalanı normal: uyarı > dönüş > bakış
-
-        const WARN_TIME   = [1.0, 1.6];  // normal uyarı süresi (ünlem + titreme)
-        const BAIT_TIME   = [1.0, 2.2];  // bait süresi
-        const TURN_TIME   = 0.9;         // normal dönüş (ünlem yanıp söner)
-        const SUDDEN_TURN = 0.55;        // ani dönüş
-        const LOOK_TIME   = [1.0, 3.0];  // şefin bakma süresi
-        const BACK_TIME   = 0.6;         // şef geri dönüyor
 
         // +1 yazısının yeri (sahnenin yüzdesi). Kissing.png'nin üstüne oturt.
         const PLUS_X = 50;   // sağa-sola (%)
@@ -284,7 +286,7 @@
             dream:      "Kissing.png"
         };
 
-        // Resimleri önceden yükle ve decode et (değişirken boş kare kalmasın)
+        // Resimleri önceden yükle ve decode et
         const preloaded = Object.values(IMG).map(src => {
             const i = new Image();
             i.src = src;
@@ -300,7 +302,7 @@
         let state = "start";   // start | play | caught | end
         let phase = "away";    // away | bait | warn | turn | look | back
         let phaseEnd = 0, holding = false, timeLeft = GAME_TIME, last = 0;
-        let score = 0, holdTime = 0, nextTurnTime = TURN_TIME;
+        let score = 0, holdTime = 0, nextTurnTime = TURN_TIME, noBaitStreak = 0;
 
         const rand = ([a, b]) => a + Math.random() * (b - a);
         const now = () => performance.now() / 1000;
@@ -356,7 +358,7 @@
                 exclaim.style.display = "block";
                 alertSound();
             } else if (p === "turn") {
-                phaseEnd = t + nextTurnTime;
+                phaseEnd = t + nextTurnTime;          // sabit
                 setSrc(crew, IMG.crewLook);
                 setSrc(chef, IMG.chefTrans);
                 chef.style.display = "block";
@@ -367,7 +369,7 @@
                 setSrc(chef, IMG.chefLook);
                 chef.style.display = "block";
             } else if (p === "back") {
-                phaseEnd = t + BACK_TIME;
+                phaseEnd = t + BACK_TIME;             // sabit
                 setSrc(crew, IMG.crewTalk);
                 setSrc(chef, IMG.chefTrans);
                 chef.style.display = "block";
@@ -376,9 +378,13 @@
 
         function nextPhase() {
             if (phase === "away") {
-                const r = Math.random();
-                if (r < BAIT_CHANCE) return setPhase("bait");
-                if (r < BAIT_CHANCE + SUDDEN_CHANCE) {
+                // Bait garanti: üst üste çok baitsiz tur olursa zorunlu bait
+                if (noBaitStreak >= MAX_NO_BAIT || Math.random() < BAIT_CHANCE) {
+                    noBaitStreak = 0;
+                    return setPhase("bait");
+                }
+                noBaitStreak++;
+                if (Math.random() < SUDDEN_CHANCE / (1 - BAIT_CHANCE)) {
                     nextTurnTime = SUDDEN_TURN;       // uyarısız, direkt dön
                     return setPhase("turn");
                 }
@@ -417,6 +423,7 @@
             audio();
             score = 0;
             holdTime = 0;
+            noBaitStreak = 0;
             timeLeft = GAME_TIME;
             holding = false;
             state = "play";
