@@ -1,1 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitchen Kiss</title>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background: #fff;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ===== SAHNE (2360x1640, tüm katmanlar üst üste) ===== */
+        #wrap {
+            position: absolute;
+            left: 0; right: 0; top: 60px; bottom: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #stage {
+            position: relative;
+            aspect-ratio: 2360 / 1640;
+            height: 100%;
+            max-width: 100%;
+            max-height: calc((100vw) * 1640 / 2360);
+        }
+
+        #stage img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        /* Katman sırası (alttan üste) */
+        #crew   { z-index: 1; }
+        #chef   { z-index: 2; }
+        #ada    { z-index: 3; }
+        #dream  { z-index: 4; }   /* Kissing.png: hayal */
+
+        #dream { display: none; }
+
+        /* Şef biraz hareketlensin (uyarı evresinde) */
+        #chef.jiggle { animation: jiggle .18s infinite; }
+
+        @keyframes jiggle {
+            0%, 100% { transform: translateX(0) rotate(0); }
+            25%      { transform: translateX(-4px) rotate(-.4deg); }
+            75%      { transform: translateX(4px) rotate(.4deg); }
+        }
+
+        #stage.shake { animation: shake .1s infinite; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            50%      { transform: translateX(8px); }
+        }
+
+        /* ===== ŞEFİN KAFASINDAKİ ÜNLEM ===== */
+        #exclaim {
+            position: absolute;
+            z-index: 6;
+            left: 50%;      /* sağa-sola ayarla */
+            top: 12%;       /* yukarı-aşağı ayarla */
+            transform: translateX(-50%);
+            font-size: clamp(40px, 9vw, 120px);
+            font-weight: 900;
+            color: #e11d48;
+            -webkit-text-stroke: 3px #fff;
+            paint-order: stroke fill;
+            display: none;
+            animation: blinkA .25s infinite;
+        }
+
+        @keyframes blinkA { 50% { opacity: .15; } }
+
+        /* ===== ÜST BİLGİ ===== */
+        #hud {
+            position: absolute;
+            left: 0; right: 0; top: 0;
+            height: 60px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            z-index: 10;
+        }
+
+        #timer { font-size: 26px; font-weight: bold; color: #222; min-width: 60px; }
+
+        #barWrap {
+            flex: 1;
+            height: 26px;
+            border: 3px solid #222;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        #bar { height: 100%; width: 0%; background: linear-gradient(90deg, #ff8fb1, #ff3d7f); }
+
+        /* ===== BUTON ===== */
+        #kissBtn {
+            position: absolute;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            padding: 18px 50px;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #fff;
+            background: #ff3d7f;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 6px 0 #b81d57;
+            cursor: pointer;
+            touch-action: none;
+            z-index: 10;
+        }
+
+        #kissBtn.down { transform: translateX(-50%) translateY(5px); box-shadow: 0 1px 0 #b81d57; }
+
+        #hint {
+            position: absolute;
+            bottom: 3px;
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            z-index: 10;
+        }
+
+        /* ===== EKRANLAR ===== */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: #fff;
+        }
+
+        #start { display: flex; }
+        .overlay h1 { font-size: 48px; margin: 0 0 14px; color: #222; }
+        .overlay p  { font-size: 18px; color: #444; max-width: 480px; line-height: 1.5; margin: 6px 20px; }
+
+        .bigBtn {
+            margin-top: 22px;
+            padding: 16px 46px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+            background: #2f4f4f;
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 6px 0 #1c3333;
+            cursor: pointer;
+        }
+
+        .bigBtn:active { transform: translateY(5px); box-shadow: 0 1px 0 #1c3333; }
+
+        #caughtText {
+            position: absolute;
+            left: 0; right: 0; top: 40%;
+            text-align: center;
+            font-size: clamp(48px, 10vw, 130px);
+            font-weight: 900;
+            color: #e11d48;
+            -webkit-text-stroke: 4px #fff;
+            paint-order: stroke fill;
+            z-index: 8;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="hud">
+        <div id="timer">45</div>
+        <div id="barWrap"><div id="bar"></div></div>
+    </div>
+
+    <div id="wrap">
+        <div id="stage">
+            <img id="crew"  src="N_Crew.png" alt="" draggable="false">
+            <img id="chef"  src="Notlooking_.png" alt="" draggable="false">
+            <img id="ada"   src="N_Ada.png" alt="" draggable="false">
+            <img id="dream" src="Kissing.png" alt="" draggable="false">
+            <div id="exclaim">!</div>
+            <div id="caughtText">CAUGHT!</div>
+        </div>
+    </div>
+
+    <button id="kissBtn">HOLD TO DAYDREAM</button>
+    <div id="hint">Hold SPACE (or the button). Let go when the chef gets suspicious!</div>
+
+    <div id="start" class="overlay">
+        <h1>💋 Kitchen Kiss</h1>
+        <p>The chef is busy talking to the crew. <b>Hold SPACE</b> to daydream about your kiss.</p>
+        <p>When the crew looks over and a <b style="color:#e11d48">!</b> appears, let go
+            before the chef turns around!</p>
+        <button class="bigBtn" id="startBtn">START</button>
+    </div>
+
+    <div id="end" class="overlay">
+        <h1 id="endTitle"></h1>
+        <p id="endSub"></p>
+        <button class="bigBtn" id="endBtn">TRY AGAIN</button>
+    </div>
+
+    <script>
+        // ================= AYARLAR =================
+        const GAME_TIME   = 45;          // toplam süre (sn)
+        const KISS_NEEDED = 8;           // kazanmak için gereken toplam hayal süresi (sn)
+        const AWAY_TIME   = [3.0, 5.0];  // şef bakmıyor (güvenli)
+        const WARN_TIME   = 0.9;         // crew bakıyor + ünlem + şef titriyor
+        const TURN_TIME   = 0.5;         // şef dönüyor (ünlem yanıp söner)
+        const LOOK_TIME   = [1.5, 2.5];  // şef bakıyor (TEHLİKE)
+        const BACK_TIME   = 0.5;         // şef geri dönüyor
+        // ===========================================
+
+        const IMG = {
+            crewNormal: "N_Crew.png",
+            crewTalk:   "CrewTalk.png",
+            crewLook:   "Looking.png",
+            chefAway:   "Notlooking_.png",
+            chefTrans:  "ChefTrans.png",
+            chefLook:   "ChefLooking_.png",
+            adaNormal:  "N_Ada.png",
+            adaDream:   "F_Ada.png",
+            dream:      "Kissing.png"
+        };
+        Object.values(IMG).forEach(src => { const i = new Image(); i.src = src; });
+
+        const $ = id => document.getElementById(id);
+        const crew = $("crew"), chef = $("chef"), ada = $("ada"), dream = $("dream");
+        const exclaim = $("exclaim"), stage = $("stage"), caughtText = $("caughtText");
+        const bar = $("bar"), timerEl = $("timer"), kissBtn = $("kissBtn");
+
+        let state = "start";   // start | play | caught | end
+        let phase = "away";    // away | warn | turn | look | back
+        let phaseEnd = 0, holding = false, progress = 0, timeLeft = GAME_TIME, last = 0;
+
+        const rand = ([a, b]) => a + Math.random() * (b - a);
+        const now = () => performance.now() / 1000;
+
+        function setSrc(el, src) { if (!el.src.endsWith(src)) el.src = src; }
+
+        // ---------- SES ----------
+        let ac;
+        function audio() {
+            if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+            if (ac.state === "suspended") ac.resume();
+            return ac;
+        }
+        function tone(freq, start, dur, type = "square", vol = 0.12) {
+            const a = audio(), t = a.currentTime + start;
+            const o = a.createOscillator(), g = a.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g).connect(a.destination);
+            o.start(t); o.stop(t + dur + 0.02);
+        }
+        const alertSound = () => { tone(1200, 0, 0.12); tone(1200, 0.18, 0.12); };
+        const failSound  = () => { tone(300, 0, 0.25, "sawtooth", 0.2); tone(180, 0.2, 0.5, "sawtooth", 0.2); };
+        const winSound   = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.15, 0.3, "triangle", 0.2));
+
+        // ---------- FAZLAR ----------
+        function setPhase(p) {
+            phase = p;
+            const t = now();
+            chef.classList.remove("jiggle");
+            exclaim.style.display = "none";
+
+            if (p === "away") {
+                phaseEnd = t + rand(AWAY_TIME);
+                setSrc(chef, IMG.chefAway);
+                setSrc(crew, IMG.crewNormal);        // şef crew ile konuşuyor
+            } else if (p === "warn") {
+                phaseEnd = t + WARN_TIME;
+                setSrc(chef, IMG.chefAway);
+                setSrc(crew, IMG.crewLook);          // crew bize bakıyor
+                chef.classList.add("jiggle");
+                exclaim.style.display = "block";
+                alertSound();
+            } else if (p === "turn") {
+                phaseEnd = t + TURN_TIME;
+                setSrc(chef, IMG.chefTrans);
+                setSrc(crew, IMG.crewLook);
+                exclaim.style.display = "block";
+            } else if (p === "look") {
+                phaseEnd = t + rand(LOOK_TIME);
+                setSrc(chef, IMG.chefLook);
+                setSrc(crew, IMG.crewTalk);          // crew kendi arasında konuşuyor
+            } else if (p === "back") {
+                phaseEnd = t + BACK_TIME;
+                setSrc(chef, IMG.chefTrans);
+                setSrc(crew, IMG.crewTalk);
+            }
+        }
+
+        function nextPhase() {
+            const order = { away: "warn", warn: "turn", turn: "look", look: "back", back: "away" };
+            setPhase(order[phase]);
+        }
+
+        const isSafe = () => phase === "away" || phase === "warn" || phase === "turn" || phase === "back";
+
+        function setAda(dreaming) {
+            setSrc(ada, dreaming ? IMG.adaDream : IMG.adaNormal);
+            dream.style.display = dreaming ? "block" : "none";
+        }
+
+        // ---------- OYUN ----------
+        function startGame() {
+            audio();
+            progress = 0;
+            timeLeft = GAME_TIME;
+            holding = false;
+            state = "play";
+            $("start").style.display = "none";
+            $("end").style.display = "none";
+            caughtText.style.display = "none";
+            stage.classList.remove("shake");
+            bar.style.width = "0%";
+            setAda(false);
+            last = now();
+            setPhase("away");
+        }
+
+        function loop() {
+            requestAnimationFrame(loop);
+            if (state !== "play") return;
+
+            const t = now();
+            const dt = Math.min(t - last, 0.1);
+            last = t;
+
+            timeLeft -= dt;
+            timerEl.textContent = Math.max(0, Math.ceil(timeLeft));
+            if (timeLeft <= 0) return end(false, "TIME'S UP!", "You ran out of time.");
+
+            if (holding && !isSafe()) return gotCaught();
+
+            if (holding) {
+                progress += dt / KISS_NEEDED;
+                setAda(true);
+            } else {
+                setAda(false);
+            }
+
+            bar.style.width = Math.min(100, progress * 100) + "%";
+            if (progress >= 1) return end(true, "YOU WIN! 💋", "The chef never noticed.");
+
+            if (t >= phaseEnd) {
+                nextPhase();
+                // Şef bakmaya başladığı anda hâlâ basılıysa yakalanır
+                if (holding && !isSafe()) gotCaught();
+            }
+        }
+
+        function gotCaught() {
+            state = "caught";
+            holding = false;
+            kissBtn.classList.remove("down");
+            chef.classList.remove("jiggle");
+            exclaim.style.display = "none";
+            setAda(false);
+            setSrc(chef, IMG.chefLook);
+            stage.classList.add("shake");
+            caughtText.style.display = "block";
+            failSound();
+            setTimeout(() => end(false, "BUSTED!", "The chef saw everything."), 1800);
+        }
+
+        function end(win, title, sub) {
+            state = "end";
+            stage.classList.remove("shake");
+            if (win) winSound(); else if (title === "TIME'S UP!") failSound();
+            $("endTitle").textContent = title;
+            $("endTitle").style.color = win ? "#16a34a" : "#e11d48";
+            $("endSub").textContent = sub;
+            $("end").style.display = "flex";
+        }
+
+        // ---------- KONTROLLER ----------
+        window.addEventListener("keydown", e => {
+            if (e.code === "Space") {
+                e.preventDefault();
+                if (e.repeat) return;
+                if (state === "start" || state === "end") return startGame();
+                holding = true;
+                kissBtn.classList.add("down");
+            }
+        });
+        window.addEventListener("keyup", e => {
+            if (e.code === "Space") { holding = false; kissBtn.classList.remove("down"); }
+        });
+
+        kissBtn.addEventListener("pointerdown", e => {
+            e.preventDefault();
+            if (state !== "play") return;
+            holding = true;
+            kissBtn.classList.add("down");
+            audio();
+        });
+        const releaseBtn = () => { holding = false; kissBtn.classList.remove("down"); };
+        kissBtn.addEventListener("pointerup", releaseBtn);
+        kissBtn.addEventListener("pointerleave", releaseBtn);
+        kissBtn.addEventListener("pointercancel", releaseBtn);
+        window.addEventListener("blur", releaseBtn);
+
+        $("startBtn").onclick = startGame;
+        $("endBtn").onclick = startGame;
+
+        requestAnimationFrame(loop);
+    </script>
+</body>
+
+</html>
