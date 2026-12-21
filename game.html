@@ -350,7 +350,7 @@
         const WORLD_W = 2992;
         const playerW = 130;
 
-        const player = { x: WORLD_W / 2 - playerW / 2, speed: 6, facingRight: true };
+        const player = { x: WORLD_W / 2 - playerW / 2, speed: 360, facingRight: true };
 
         // Küçük ekranlarda (telefon) oyun ekranı yüksekliğe göre ölçeklenir ve
         // görünen alan ekran genişliğine göre daralır; böylece dikey telefonda
@@ -410,12 +410,12 @@
         holdButton(document.getElementById("btnRight"), "touchRight");
         window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
 
-        function update() {
+        function update(dt) {
             const left = keys["ArrowLeft"] || keys["a"] || keys["touchLeft"];
             const right = keys["ArrowRight"] || keys["d"] || keys["touchRight"];
 
-            if (left) { player.x -= player.speed; player.facingRight = false; }
-            if (right) { player.x += player.speed; player.facingRight = true; }
+            if (left) { player.x -= player.speed * dt; player.facingRight = false; }
+            if (right) { player.x += player.speed * dt; player.facingRight = true; }
 
             player.x = Math.max(0, Math.min(WORLD_W - playerW, player.x));
 
@@ -431,11 +431,16 @@
             world.style.transform = `translateX(${-camX}px)`;
         }
 
-        function loop() {
-            update();
+        let lastTime = performance.now();
+
+        function loop(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+            update(dt);
             requestAnimationFrame(loop);
         }
-        loop();
+        requestAnimationFrame(loop);
+
     </script>
 
     <!-- MESAJ DEFTERİ -->
