@@ -9,6 +9,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
+        @font-face {
+            font-family: "Angelica";
+            src: url("Angelica.ttf");
+        }
+
+        @font-face {
+            font-family: "Serif4";
+            src: url("serif4.ttf");
+        }
+
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
@@ -100,6 +110,7 @@
         #exclaim {
             position: absolute;
             z-index: 6;
+            visibility: hidden;
             left: 50%;
             top: 12%;
             transform: translateX(-50%);
@@ -464,14 +475,22 @@
             bottom: 22px;
             transform: translateX(-50%);
             padding: 18px 50px;
-            font-size: 24px;
+            font-family: "Angelica", sans-serif;
+            /* font */
+            font-size: 32px;
+            /* yazı boyutu */
             font-weight: bold;
             letter-spacing: 2px;
+            /* harf aralığı */
             color: #fff;
-            background: #ff3d7f;
+            /* yazı rengi */
+            background: #80be61;
+            /* buton rengi */
             border: none;
             border-radius: 16px;
-            box-shadow: 0 6px 0 #b81d57;
+            /* köşe yuvarlaklığı */
+            box-shadow: 0 6px 0 #336f38;
+            /* alt kenar (rengin koyu tonu) */
             cursor: pointer;
             touch-action: none;
             z-index: 10;
@@ -479,7 +498,8 @@
 
         #kissBtn.down {
             transform: translateX(-50%) translateY(5px);
-            box-shadow: 0 1px 0 #b81d57;
+            box-shadow: 0 1px 0 #80be61;
+            /* yukarıdakiyle aynı koyu renk */
         }
 
         /* ===== KISS YÜKLEME ÇUBUĞU ===== */
@@ -494,16 +514,16 @@
             max-width: 80vw;
             height: 16px;
             z-index: 30;
-            background: #0b0826;
-            border: 3px solid #6c4fd6;
+            background: #d8ccd0;
+            border: 3px solid #d6a3b8;
             box-shadow: 3px 3px 0 rgba(0, 0, 0, .45);
         }
 
         #kissBar {
             height: 100%;
             width: 0%;
-            background: #ff4d8d;
-            box-shadow: inset 0 3px 0 #ff9ac0, inset 0 -3px 0 #c2185b;
+            background: #336f38;
+            box-shadow: inset 0 3px 0 #a7c276, inset 0 -3px 0 #233b26;
         }
 
         #dim {
@@ -519,6 +539,24 @@
         }
 
         #dim.show {
+            opacity: 1;
+        }
+
+        #confettiVid {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* tüm ekranı kaplar. Kırpılmasın istersen: contain */
+            background: transparent;
+            z-index: 40;
+            /* karartmanın üstünde, AIcat videosunun altında */
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #confettiVid.show {
             opacity: 1;
         }
 
@@ -556,10 +594,43 @@
 
         #start {
             display: flex;
+            background: transparent;
+        }
+
+        /* En arka: hareket eden polka */
+        #start::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background-color: #97a156;
+            /* yeşil zemin */
+            background-image:
+                radial-gradient(circle, #fdc9d2 16px, transparent 17.5px),
+                radial-gradient(circle, #fdc9d2 16px, transparent 17.5px);
+            background-size: 166px 165px;
+            /* noktalar arası mesafe */
+            background-position: 0 0, 83px 82px;
+            animation: polkaMove 8s linear infinite;
+        }
+
+        @keyframes polkaMove {
+            to {
+                background-position: 166px 165px, 249px 247px;
+            }
+        }
+
+        /* Onun önünde: meal.png */
+        #start::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: url("meal.png") center / auto 95% no-repeat;
         }
 
         .overlay h1 {
-            font-size: 48px;
+            font-size: 58px;
             margin: 0 0 14px;
             color: #222;
         }
@@ -583,6 +654,22 @@
             color: #eee;
         }
 
+        #end h1,
+        #end p {
+            font-family: "Angelica", sans-serif;
+        }
+
+        #end h1 {
+            font-size: 80px;
+        }
+
+        /* BUSTED */
+        #end p {
+            font-size: 48px;
+        }
+
+        /* The chef saw you are slacking off. */
+
         /* Kazanınca karartma yok, video net görünür */
         #end.win {
             background: transparent;
@@ -590,7 +677,16 @@
 
         #end.win h1,
         #end.win p {
+            font-family: "Angelica", sans-serif;
             text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+        }
+
+        #end.win h1 {
+            font-size: 80px;
+        }
+
+        #end.win p {
+            font-size: 48px;
         }
 
         @keyframes endFade {
@@ -606,19 +702,116 @@
         .bigBtn {
             margin-top: 22px;
             padding: 16px 46px;
-            font-size: 24px;
+            font-family: "Angelica", sans-serif;
+            font-size: 39px;
             font-weight: bold;
             color: #fff;
-            background: #2f4f4f;
+            background: #d58fa1;
+            /* buton rengi */
             border: none;
             border-radius: 14px;
-            box-shadow: 0 6px 0 #1c3333;
+            box-shadow: 0 6px 0 #772a54;
+            /* alt kenar (rengin koyu tonu) */
             cursor: pointer;
         }
 
         .bigBtn:active {
             transform: translateY(5px);
-            box-shadow: 0 1px 0 #1c3333;
+            box-shadow: 0 1px 0 #772a54;
+            /* yukarıdakiyle aynı koyu renk */
+        }
+
+        /* ===== İSİM KUTUSU + SCOREBOARD ===== */
+        #nameBox {
+            display: none;
+            gap: 12px;
+            align-items: center;
+            margin-top: 18px;
+        }
+
+        #nameInput {
+            font-family: 'Serif4', serif;
+            font-size: 28px;
+            width: 260px;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 12px;
+            text-align: center;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        #nameBox .bigBtn {
+            margin-top: 0;
+            font-size: 30px;
+            padding: 8px 28px;
+        }
+
+        #board {
+            display: none;
+            position: fixed;
+            right: 24px;
+            top: 110px;
+            width: 320px;
+            z-index: 80;
+            padding: 16px 18px;
+            background: rgba(20, 20, 20, .72);
+            border: 3px solid #fee6eb;
+            border-radius: 16px;
+            color: #fff;
+            font-family: 'Serif4', serif;
+        }
+
+        #board h2 {
+            margin: 0 0 10px;
+            text-align: center;
+            font-family: 'Angelica', sans-serif;
+            font-size: 38px;
+            letter-spacing: 3px;
+            color: #fee6eb;
+        }
+
+        .sbRow {
+            display: flex;
+            gap: 8px;
+            font-size: 22px;
+            padding: 4px 6px;
+            border-radius: 8px;
+        }
+
+        .sbRow .rk {
+            width: 30px;
+            opacity: .7;
+        }
+
+        .sbRow .nm {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sbRow.me {
+            background: rgba(253, 201, 210, .3);
+            font-weight: 700;
+        }
+
+        #board.mini {
+            width: 210px;
+            right: 8px; 
+        }
+
+        #board.mini h2 {
+            white-space: nowrap;
+        }
+
+        #board.mini .sbRow {
+            font-size: 15px;
+            padding: 3px 6px;
+        }
+
+        #board.mini .sbRow .rk {
+            width: 24px;
         }
     </style>
 </head>
@@ -658,22 +851,44 @@
 
     <div id="dim"></div>
     <video id="winVideo" src="AIcat.webm" preload="auto" playsinline></video>
+    <video id="confettiVid" src="confetti.webm" preload="auto" muted playsinline></video>
     <canvas id="confetti"></canvas>
 
-    <button id="kissBtn">HOLD TO DAYDREAM</button>
+    <button id="kissBtn">hold or press space to daydream</button>
 
-    <div id="start" class="overlay">
-        <h1>💋 Kitchen Kiss</h1>
-        <p>The chef is busy talking to the crew. <b>Hold SPACE</b> (or the button) to daydream about your kiss.
-            You earn <b>+1</b> each time the kiss bar fills.</p>
-        <p>Let go when a <b style="color:#e11d48">!</b> appears. Careful: sometimes the crew looks over as a bluff!</p>
+    <div id="start" class="overlay" style="font-family: 'Angelica', sans-serif;">
+        <h1
+            style="font-family: 'Angelica', sans-serif; font-size: 86px; letter-spacing: 6px; color: #4a5832; position: relative; top: 10px;">
+            <img src="unlem.png" alt=""
+                style="position: absolute; right: 100%; top: 30%; transform: translateY(-50%) scaleX(-1); height: 100px; margin-right: -23px;">Kitchen
+            Kiss<img src="unlem.png" alt=""
+                style="position: absolute; left: 100%; top: 30%; transform: translateY(-50%); height: 100px; margin-left: -30px;">
+        </h1>
+        <p style="font-family: 'Serif4', sans-serif; font-size: 25px; max-width: 550px; color: #fee6eb">
+            Ada is working in the kitchen but she's <br>
+            having a bad day at work. All she wants is to think about <i>Gojo</i>. <br>
+            So when the chef is busy talking to the crew, hold <i>SPACE</i> (or the button) to let her daydream. <br>
+        </p>
+        <p style="font-family: 'Serif4', sans-serif; font-size: 18px; max-width: 555px; color: #fee6eb">
+            <b>Careful:</b> if the chef sees her slacking off, she will lose her job!
+            You earn <b>a point</b> each time the kiss bar fills, and win the game by reaching the score goal in time!
+        </p>
         <button class="bigBtn" id="startBtn">START</button>
     </div>
 
     <div id="end" class="overlay">
         <h1 id="endTitle"></h1>
         <p id="endSub"></p>
+        <div id="nameBox">
+            <input id="nameInput" maxlength="12" placeholder="Your name" autocomplete="off">
+            <button class="bigBtn" id="saveBtn">SAVE</button>
+        </div>
         <button class="bigBtn" id="endBtn">TRY AGAIN</button>
+    </div>
+
+    <div id="board">
+        <h2>SCOREBOARD</h2>
+        <div id="boardList"></div>
     </div>
 
     <script>
@@ -708,8 +923,8 @@
         const END_DELAY = 5500;        // TRY AGAIN kaç ms sonra çıksın
 
         // +1 yazısının yeri (sahnenin yüzdesi). Kissing.png'nin üstüne oturt.
-        const PLUS_X = 50;   // sağa-sola (%)
-        const PLUS_Y = 40;   // yukarı-aşağı (%)
+        const PLUS_X = 70;   // sağa-sola (%)
+        const PLUS_Y = 10;   // yukarı-aşağı (%)
         // ===========================================
 
         const IMG = {
@@ -761,6 +976,14 @@
         const heartBox = $("heartBox"), heartInner = $("heartInner"), heartFill = $("heartFill");
         const heartScore = $("heartScore"), crackEl = $("crack"), caughtAdaEl = $("caughtAda");
         const kissBar = $("kissBar"), kissBarWrap = $("kissBarWrap"), winVideo = $("winVideo");
+        const confettiVid = $("confettiVid");
+        confettiVid.addEventListener("ended", () => confettiVid.classList.remove("show"));
+
+        function playConfetti() {
+            confettiVid.currentTime = 0;
+            confettiVid.classList.add("show");
+            confettiVid.play().catch(() => { });
+        }
 
         // ---------- SÜRE FORMATI ----------
         function fmt(sec) {
@@ -872,6 +1095,7 @@
         let phase = "away";    // away | bait | warn | turn | look | back
         let phaseEnd = 0, holding = false, timeLeft = GAME_TIME, last = 0;
         let score = 0, noBaitStreak = 0, endReady = false;
+        let isWin = false, finalMs = 0, saved = false;
 
         const rand = ([a, b]) => a + Math.random() * (b - a);
         const now = () => performance.now() / 1000;
@@ -1071,6 +1295,8 @@
             timers.forEach(clearTimeout);
             timers = [];
             stopConfetti();
+            confettiVid.pause();
+            confettiVid.classList.remove("show");
             stopFile(deathSnd);
             stopFile(gameoverSnd);
             stopFile(exclSnd);
@@ -1091,15 +1317,60 @@
             winVideo.pause();
             winVideo.classList.remove("show");
             $("dim").classList.remove("show");
-            const oldStill = document.getElementById("adaStill");
-            if (oldStill) oldStill.remove();
+            ["adaStill", "dreamStill"].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
+            dream.style.visibility = "visible";
             ada.style.visibility = "visible";
         }
 
         function showEnd() {
             $("end").style.display = "flex";
             endReady = true;
+            if (isWin) {
+                $("nameBox").style.display = "flex";   // isim kutusu
+                showBoard();                            // scoreboard hemen görünür
+            }
         }
+
+        function fmtMs(ms) {
+            const s = Math.floor(ms / 1000), cs = Math.floor((ms % 1000) / 10);
+            return String(Math.floor(s / 60)).padStart(2, "0") + ":" +
+                String(s % 60).padStart(2, "0") + "." + String(cs).padStart(2, "0");
+        }
+
+        async function showBoard(myName, myMs) {
+            $("board").style.display = "block";
+            const list = $("boardList");
+            list.textContent = "Loading...";
+            let rows;
+            try { rows = await window.loadScores(); }
+            catch (e) { list.textContent = "Could not load scores."; return; }
+            list.textContent = "";
+            if (!rows.length) { list.textContent = "No scores yet."; return; }
+            let marked = false;
+            rows.forEach((r, i) => {
+                const row = document.createElement("div");
+                row.className = "sbRow";
+                if (r.id === window.myId) row.classList.add("me");
+                const rk = document.createElement("span"); rk.className = "rk"; rk.textContent = (i + 1) + ".";
+                const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = r.name;
+                const tm = document.createElement("span"); tm.textContent = fmtMs(r.ms);
+                row.append(rk, nm, tm);
+                list.appendChild(row);
+            });
+        }
+
+        async function submitScore() {
+            if (saved) return;
+            const name = $("nameInput").value.trim();
+            if (!name) { $("nameInput").focus(); return; }
+            saved = true;
+            $("saveBtn").disabled = true;
+            try { await window.saveScore(name, finalMs); } catch (e) { console.log(e); }
+            $("nameBox").style.display = "none";
+            showBoard(name, finalMs);
+        }
+        $("saveBtn").onclick = submitScore;
+        $("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") submitScore(); });
 
         function showWinVideo() {
             $("dim").classList.add("show");
@@ -1112,7 +1383,7 @@
             heartBox.classList.add("center");
             later(() => {
                 heartInner.classList.add("pulse");
-                startConfetti();
+                playConfetti();
                 winSound();
                 later(showWinVideo, VIDEO_DELAY);
             }, 900);
@@ -1172,6 +1443,8 @@
             $("start").style.display = "none";
             $("end").style.display = "none";
             $("end").classList.remove("win");
+            $("board").style.display = "none";
+            $("board").classList.remove("mini");
             document.querySelectorAll(".plus").forEach(e => e.remove());
             updateScore();
             setAda(false);
@@ -1201,7 +1474,7 @@
             const kdur = kissSnd.duration || 1;
             kissBar.style.width = (holding ? Math.min(100, kissSnd.currentTime / kdur * 100) : 0) + "%";
 
-            if (score >= SCORE_GOAL) return end(true, "YOU WIN! 💋", "The chef never noticed.");
+            if (score >= SCORE_GOAL) return end(true, "YOU WON!", "The chef never noticed.");
 
             if (t >= phaseEnd) {
                 nextPhase();
@@ -1210,20 +1483,18 @@
         }
 
         // Animasyonlu resmin o anki karesini dondurur (still image)
-        function freezeImg(img) {
+        function freezeImg(img, id) {
             try {
                 if (!img.naturalWidth) return;
                 const c = document.createElement("canvas");
                 c.width = img.naturalWidth;
                 c.height = img.naturalHeight;
-                c.getContext("2d").drawImage(img, 0, 0);
-                const still = new Image();
-                still.id = "adaStill";
-                still.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4";
-                still.src = c.toDataURL("image/png");
-                img.style.visibility = "hidden";   // animasyonlu olanı gizle
-                img.parentNode.insertBefore(still, img.nextSibling);
-            } catch (e) { }
+                c.getContext("2d").drawImage(img, 0, 0);   // o anki kareyi çizer
+                c.id = id;
+                c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:" + getComputedStyle(img).zIndex;
+                img.style.visibility = "hidden";             // hareketli olanı gizle
+                img.parentNode.insertBefore(c, img.nextSibling);
+            } catch (e) { console.log("freeze hatası:", e); }
         }
 
         function gotCaught() {
@@ -1242,7 +1513,8 @@
             // Hayal devam eder (F_Ada + Kissing.png), ama hareketsiz
             setSrc(ada, IMG.adaDream);
             dream.style.display = "block";
-            freezeImg(ada);
+            freezeImg(ada, "adaStill");
+
 
             // Şef ve crew bakıyor, CAUGHT_HOLD boyunca sabit
             setSrc(chef, IMG.chefLook);
@@ -1253,11 +1525,13 @@
             later(() => caughtAdaEl.classList.add("show"), CAUGHT_FADE_DELAY);
 
             // Sonra kalp kırılma ekranı
-            later(() => end(false, "BUSTED!", "The chef saw everything."), CAUGHT_HOLD);
+            later(() => end(false, "BUSTED!", "The chef saw you are slacking off."), CAUGHT_HOLD);
         }
 
         function end(win, title, sub) {
             state = "end";
+            isWin = win;
+            finalMs = Math.round(Math.max(0, timeLeft) * 1000);   // kalan süre = skor
             endReady = false;
             holding = false;
             loopOff(writeSnd);
@@ -1269,18 +1543,19 @@
             kissBtn.style.display = "none";
             $("end").classList.toggle("win", win);
             $("endTitle").textContent = title;
-            $("endTitle").style.color = win ? "#4ade80" : "#ff4d6d";
+            $("endTitle").style.color = win ? "#80be61" : "#ff4d6d";
             $("endSub").textContent = sub;
             if (win) winSequence(); else loseSequence();
         }
 
         // ---------- KONTROLLER ----------
         window.addEventListener("keydown", e => {
+            if (e.target.tagName === "INPUT") return;
             if (e.code === "Space") {
                 e.preventDefault();
                 if (e.repeat) return;
                 if (state === "start") return startGame();
-                if (state === "end" && endReady) return location.reload();
+                if (state === "end" && endReady) { if (isWin && !saved) return; return location.reload(); }
                 if (state !== "play") return;
                 holding = true;
                 kissBtn.classList.add("down");
@@ -1309,7 +1584,55 @@
         updateScore();
         setWatchFill(0);
         requestAnimationFrame(loop);
+        window.addEventListener("load", () => {
+            $("board").classList.add("mini");   // ana ekranda küçük
+            showBoard();
+        });
     </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, doc, getDoc, setDoc, query, orderBy, limit, getDocs }
+            from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const app = initializeApp({
+            apiKey: "AIzaSyAtGUq1gJM9OfoKQKkCocNc2hN9RMGkszI",
+            authDomain: "my-game-f6521.firebaseapp.com",
+            projectId: "my-game-f6521",
+            appId: "1:156717461129:web:43af2c31384b89fb1f2058"
+        });
+        const db = getFirestore(app);
+
+        // Bu tarayıcıya özel kimlik
+        function getPlayerId() {
+            try {
+                let id = localStorage.getItem("playerId");
+                if (!id) {
+                    id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
+                    localStorage.setItem("playerId", id);
+                }
+                return id;
+            } catch (e) {
+                return "anon-" + Math.random().toString(36).slice(2);
+            }
+        }
+        window.myId = getPlayerId();
+
+        // Aynı kimlik = aynı satır. En iyi skor korunur.
+        window.saveScore = async (name, ms) => {
+            const ref = doc(db, "scores", window.myId);
+            const old = await getDoc(ref);
+            const best = old.exists() ? Math.max(old.data().ms, ms) : ms;
+            await setDoc(ref, { name: name.slice(0, 12), ms: best, time: Date.now() });
+            return best;
+        };
+
+        window.loadScores = async () => {
+            const snap = await getDocs(query(collection(db, "scores"), orderBy("ms", "desc"), limit(10)));
+            return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        };
+    </script>
+
 </body>
 
 </html>
