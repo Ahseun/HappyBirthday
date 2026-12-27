@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yürüme Oyunu</title>
+    <title>Menu</title>
     <style>
         body {
             margin: 0;
@@ -312,7 +312,7 @@
         <div id="world">
             <div id="feed"></div>
             <div id="feedArrow"></div>
-            <div id="limo" title="Mesaj bırak"></div>
+            <div id="limo" title="Leave a message"></div>
             <div id="player">
                 <img id="standing" src="standing.png" alt="" draggable="false">
                 <img id="walking" src="walking.png" alt="" draggable="false">
@@ -322,8 +322,8 @@
 
     <!-- Dokunmatik yön tuşları (sadece telefon/tablet) -->
     <div id="touchControls">
-        <button id="btnLeft" aria-label="Sola yürü">◀</button>
-        <button id="btnRight" aria-label="Sağa yürü">▶</button>
+        <button id="btnLeft" aria-label="Walk left">◀</button>
+        <button id="btnRight" aria-label="Walk right">▶</button>
     </div>
 
     <!-- Mesaj kutusu -->
@@ -557,7 +557,7 @@
         async function send() {
             const name = nameInput.value.trim();
             const text = textInput.value.trim();
-            if (!name || !text) { alert("İsim ve mesaj yazmalısın."); return; }
+            if (!name || !text) { alert("You need to write your name and a message."); return; }
             try { localStorage.setItem("playerName", name); } catch (e) { }
             textInput.value = "";
             forceScroll = true;
@@ -565,7 +565,7 @@
             try {
                 await addDoc(collection(db, "messages"), { name, text, time: Date.now() });
             } catch (e) {
-                alert("Mesaj gönderilemedi.");
+                alert("Message could not be sent.");
             }
         }
 
