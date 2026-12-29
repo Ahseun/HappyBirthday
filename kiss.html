@@ -814,9 +814,10 @@
             width: 24px;
         }
     </style>
+    <link rel="stylesheet" href="mobile.css">
 </head>
 
-<body>
+<body class="page-kiss">
     <div id="timerBox">
         <div id="watch"></div>
         <div id="timerPanel"><span id="timer">01:30</span></div>
@@ -840,11 +841,11 @@
 
     <div id="wrap">
         <div id="stage">
-            <img id="crew" src="N_Crew.png" alt="" draggable="false">
-            <img id="chef" src="Notlooking_.png" alt="" draggable="false">
-            <img id="dream" src="Kissing.png" alt="" draggable="false">
-            <img id="ada" src="N_Ada.png" alt="" draggable="false">
-            <img id="caughtAda" src="Caught_Ada.png" alt="" draggable="false">
+            <img id="crew" alt="" draggable="false">
+            <img id="chef" alt="" draggable="false">
+            <img id="dream" alt="" draggable="false">
+            <img id="ada" alt="" draggable="false">
+            <img id="caughtAda" alt="" draggable="false">
             <div id="exclaim">!</div>
         </div>
     </div>
@@ -854,20 +855,20 @@
     <video id="confettiVid" src="confetti.webm" preload="auto" muted playsinline></video>
     <canvas id="confetti"></canvas>
 
-    <button id="kissBtn">hold or press space to daydream</button>
+    <button id="kissBtn"><span class="deskOnly">hold or press space to daydream</span><span class="touchOnly">hold to daydream</span></button>
 
     <div id="start" class="overlay" style="font-family: 'Angelica', sans-serif;">
         <h1
             style="font-family: 'Angelica', sans-serif; font-size: 86px; letter-spacing: 6px; color: #4a5832; position: relative; top: 10px;">
-            <img src="unlem.png" alt=""
+            <img class="unlemImg" alt=""
                 style="position: absolute; right: 100%; top: 30%; transform: translateY(-50%) scaleX(-1); height: 100px; margin-right: -23px;">Kitchen
-            Kiss<img src="unlem.png" alt=""
+            Kiss<img class="unlemImg" alt=""
                 style="position: absolute; left: 100%; top: 30%; transform: translateY(-50%); height: 100px; margin-left: -30px;">
         </h1>
         <p style="font-family: 'Serif4', sans-serif; font-size: 25px; max-width: 550px; color: #fee6eb">
             Ada is working in the kitchen but she's <br>
             having a bad day at work. All she wants is to think about <i>Gojo</i>. <br>
-            So when the chef is busy talking to the crew, hold <i>SPACE</i> (or the button) to let her daydream. <br>
+            So when the chef is busy talking to the crew, hold <span class="deskOnly"><i>SPACE</i> (or the button)</span><span class="touchOnly"><i>the button</i></span> to let her daydream. <br>
         </p>
         <p style="font-family: 'Serif4', sans-serif; font-size: 18px; max-width: 555px; color: #fee6eb">
             <b>Careful:</b> if the chef sees her slacking off, she will lose her job!
@@ -940,6 +941,18 @@
             caughtAda: "Caught_Ada.png"
         };
 
+        // Telefon/tablet: aynı çizimlerin küçük ve hafif kopyaları (mobile/*.webp).
+        // Orijinaller toplam ~70 MB, telefonda sayfa çöker. Çizimi değiştirirsen mobile/ kopyasını da yenile.
+        const SMALL = matchMedia("(max-width: 900px), (pointer: coarse)").matches;
+        const art = src => SMALL ? "mobile/" + src.replace(".png", ".webp") : src;
+        for (const k in IMG) IMG[k] = art(IMG[k]);
+        document.getElementById("crew").src = IMG.crewNormal;
+        document.getElementById("chef").src = IMG.chefAway;
+        document.getElementById("dream").src = IMG.dream;
+        document.getElementById("ada").src = IMG.adaNormal;
+        document.getElementById("caughtAda").src = IMG.caughtAda;
+        document.querySelectorAll(".unlemImg").forEach(i => i.src = art("unlem.png"));
+
         const preloaded = Object.values(IMG).map(src => {
             const i = new Image();
             i.src = src;
@@ -964,6 +977,17 @@
 
         [deathSnd, gameoverSnd, exclSnd, writeSnd, kissSnd, convoSnd, ambientSnd].forEach(a => a.preload = "auto");
 
+        // iPhone: bir ses ancak dokunma anında bir kez çalındıysa sonradan kendi başına çalabilir.
+        // kiss.mp3 çalamazsa puan da gelmez, o yüzden START'a basınca hepsinin kilidi açılır.
+        function unlockSounds(list) {
+            list.forEach(a => {
+                a.muted = true;
+                const p = a.play();
+                const done = () => { a.pause(); a.currentTime = 0; a.muted = false; };
+                if (p) p.then(done, () => { a.muted = false; }); else done();
+            });
+        }
+
         const playFile = a => { try { a.currentTime = 0; a.play().catch(() => { }); } catch (e) { } };
         const stopFile = a => { try { a.pause(); a.currentTime = 0; } catch (e) { } };
         const loopOn = a => { if (a.paused) a.play().catch(() => { }); };
@@ -975,11 +999,33 @@
         const timerEl = $("timer"), timerBox = $("timerBox"), kissBtn = $("kissBtn");
         const heartBox = $("heartBox"), heartInner = $("heartInner"), heartFill = $("heartFill");
         const heartScore = $("heartScore"), crackEl = $("crack"), caughtAdaEl = $("caughtAda");
-        const kissBar = $("kissBar"), kissBarWrap = $("kissBarWrap"), winVideo = $("winVideo");
-        const confettiVid = $("confettiVid");
+        const kissBar = $("kissBar"), kissBarWrap = $("kissBarWrap"), confettiVid = $("confettiVid");
+        let winVideo = $("winVideo");
+
+        // Safari (ve iPhone'daki tüm tarayıcılar) saydam webm gösteremez, arka planı siyah olur.
+        // Orada kedi saydam webp + mp3, konfeti ise canvas ile oynar.
+        const WEBKIT = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+            (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ||
+            /^((?!chrome|chromium|android|edg).)*safari/i.test(navigator.userAgent);
+        const catSnd = new Audio(), confSnd = new Audio();
+        if (WEBKIT) {
+            catSnd.src = "mobile/AIcat.mp3";
+            confSnd.src = "mobile/confetti.mp3";
+            const cat = document.createElement("img");
+            cat.id = "winVideo";
+            cat.alt = "";
+            new Image().src = "mobile/AIcat.webp";
+            cat.play = () => { cat.src = "mobile/AIcat.webp"; playFile(catSnd); return Promise.resolve(); };
+            cat.pause = () => { cat.removeAttribute("src"); stopFile(catSnd); };
+            winVideo.replaceWith(cat);
+            winVideo = cat;
+            confettiVid.removeAttribute("src");
+            confettiVid.load();
+        }
         confettiVid.addEventListener("ended", () => confettiVid.classList.remove("show"));
 
         function playConfetti() {
+            if (WEBKIT) { startConfetti(); playFile(confSnd); return; }
             confettiVid.currentTime = 0;
             confettiVid.classList.add("show");
             confettiVid.play().catch(() => { });
@@ -1430,6 +1476,7 @@
         function startGame() {
             audio();
             resetHeart();
+            unlockSounds([kissSnd, exclSnd, deathSnd, gameoverSnd].concat(WEBKIT ? [catSnd, confSnd] : [winVideo]));
             playFile(ambientSnd);
             endReady = false;
             score = 0;
@@ -1531,6 +1578,7 @@
         function end(win, title, sub) {
             state = "end";
             isWin = win;
+            document.body.classList.toggle("won", win);
             finalMs = Math.round(Math.max(0, timeLeft) * 1000);   // kalan süre = skor
             endReady = false;
             holding = false;
@@ -1573,6 +1621,7 @@
             audio();
         });
         const releaseBtn = () => { holding = false; kissBtn.classList.remove("down"); };
+        kissBtn.addEventListener("contextmenu", e => e.preventDefault());   // uzun basınca menü açılmasın
         kissBtn.addEventListener("pointerup", releaseBtn);
         kissBtn.addEventListener("pointerleave", releaseBtn);
         kissBtn.addEventListener("pointercancel", releaseBtn);
