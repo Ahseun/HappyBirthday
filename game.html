@@ -301,6 +301,40 @@
             border-top: 45px solid #fff6d7b2;
             z-index: 0;
         }
+
+        #msgBox {
+            position: absolute;
+            left: 1228px;
+            top: 28px;
+            width: 500px;
+            height: 419px;
+            z-index: 0;
+        }
+
+        #msgBox #feed {
+            left: 8%;
+            top: 20%;
+            width: 84%;
+            height: 72%;
+            border: 0;
+            z-index: 1;
+        }
+
+        #msgBox>img {
+            position: absolute;
+
+            /* Frosting boyutu */
+            width: 120%;
+            height: 130%;
+
+            /* Frosting konumu */
+            left: -8%;
+            top: -25%;
+
+            object-fit: fill;
+            z-index: 2;
+            pointer-events: none;
+        }
     </style>
 </head>
 
@@ -310,8 +344,10 @@
 
     <div id="game">
         <div id="world">
-            <div id="feed"></div>
-            <div id="feedArrow"></div>
+            <div id="msgBox">
+                <div id="feed"></div>
+                <img src="frosting.png" alt="">
+            </div>
             <div id="limo" title="Leave a message"></div>
             <div id="player">
                 <img id="standing" src="standing.png" alt="" draggable="false">
@@ -584,6 +620,9 @@
         document.getElementById("closeBtn").onclick = close;
         window.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
     </script>
+
+    <script src="menu-extras.js"></script>
+
 </body>
 
 </html>
