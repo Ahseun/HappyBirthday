@@ -113,7 +113,7 @@
     }
 
     // ----- gazete -----
-    const news = make("news", POS.news, '<img id="unlem" src="unlem.png" alt="">', "hot");
+    const news = make("news", POS.news, '<img id="unlem" src="' + (matchMedia("(max-width: 900px), (pointer: coarse)").matches ? "mobile/unlem.webp" : "unlem.png") + '" alt="">', "hot");
     const paper = document.createElement("div");
     paper.id = "paper";
     paper.innerHTML = `<article><button>✕</button>
@@ -161,6 +161,7 @@
         const r = boombox.getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
         boombox.classList.add("playing");
+        document.body.classList.add("cdUsed");   // telefonda ipucu balonu kaybolsun
         box.classList.add("on");
         if (song) song.play();
     });
