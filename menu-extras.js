@@ -18,7 +18,8 @@
     .x { position: absolute; user-select: none; }
     .x img { display: block; width: 100%; -webkit-user-drag: none; }
     .hot { cursor: pointer; border-radius: 30px; }
-    #house:hover, #news:hover { box-shadow: 0 0 40px 8px rgba(255,255,255,.55), inset 0 0 40px rgba(255,255,255,.35); }
+    #house { animation: glow 1.8s infinite ease-in-out; }
+    #news:hover { box-shadow: 0 0 40px 8px rgba(255,255,255,.55), inset 0 0 40px rgba(255,255,255,.35); }
 
     
     #sign span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
