@@ -140,7 +140,7 @@
     .page-game #player { pointer-events: none; }
 
     /* Message form sits at the top so the on-screen keyboard can't cover it */
-    .page-game #board { top: calc(14px + env(safe-area-inset-top)); bottom: auto; }
+    .page-game #board { top: calc(14px + env(safe-area-inset-top)); bottom: auto; z-index: 30; }
     /* 16px stops iOS from zooming in when a field is tapped */
     .page-game #nameInput, .page-game #board textarea { font-size: 16px; min-width: 0; }
     .page-game #board textarea { height: 58px; }
@@ -148,7 +148,7 @@
     .page-game #closeBtn { min-width: 44px; min-height: 44px; }
 
     .page-game #spotify {
-        left: 50%; right: auto; bottom: auto; top: calc(10px + env(safe-area-inset-top));
+        left: 50%; right: auto; top: auto; bottom: calc(106px + env(safe-area-inset-bottom));
         transform: translateX(-50%); max-width: 94vw;
     }
     .page-game #paper article { box-sizing: border-box; padding: 34px 22px 22px; }
