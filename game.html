@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Menu</title>
     <style>
         body {
@@ -336,9 +336,10 @@
             pointer-events: none;
         }
     </style>
+    <link rel="stylesheet" href="mobile.css?v=2">
 </head>
 
-<body>
+<body class="page-game">
 
     <div id="intro"></div>
 
@@ -621,7 +622,7 @@
         window.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
     </script>
 
-    <script src="menu-extras.js"></script>
+    <script src="menu-extras.js?v=3"></script>
 
 </body>
 
